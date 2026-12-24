@@ -1,1 +1,241 @@
 Crete EC2 instance
+crete iam role and attch 
+
+
+3. Install kubectl
+kubectl is the command-line tool used to communicate with the Kubernetes API server.
+# Download the latest stable kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+
+# Make it executable
+chmod +x ./kubectl
+
+# Move it into the system path
+sudo mv ./kubectl /usr/local/bin/kubectl
+
+# Verify installation
+kubectl version --client
+
+
+
+4. Install eksctl
+eksctl is a command-line tool for creating and managing Amazon EKS clusters.
+
+# Download and extract eksctl
+curl --silent --location \
+"https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" \
+| tar xz -C /tmp
+
+# Move executable
+sudo mv /tmp/eksctl /usr/local/bin
+
+# Verify
+eksctl version
+
+
+Difference:
+- kubectl → Manages Kubernetes resources such as Pods and Deployments.
+- eksctl → Creates and manages EKS clusters and node groups.
+
+5. Create an EKS cluster
+
+eksctl create cluster \
+  --name test \
+  --region us-east-1 \
+  --node-type t3.medium \
+  --nodes 2
+
+  Connect kubectl to EKS
+
+  aws eks update-kubeconfig \
+  --region us-east-1 \
+  --name test
+
+  #Check the connection:
+
+  kubectl get nodes
+
+  #For additional information about nodes:
+  kubectl get nodes -o wide
+
+  #Test what happens when a worker node is deleted(delete EC2 instance node )
+  kubectl get nodes -o wide
+
+  Expected behaviour: If the managed node group's desired capacity is two, 
+  its underlying Auto Scaling Group should launch a replacement EC2 instance after one is terminated.
+
+  #Create a Pod using pod.yml
+  vi pod.yml
+
+  apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+
+spec:
+  containers:
+    - name: nginx-container
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+
+# apply YAML 
+kubectl apply -f pod.yml
+#Check Pods:
+kubectl get pods
+
+#Get additional information:
+kubectl get pods -o wide
+
+#Detailed information:
+kubectl describe pod nginx-pod
+
+Check logs:
+kubectl logs nginx-pod
+
+#Delete the Pod Two ways:
+# Using YAML file
+kubectl delete -f pod.yml
+
+# Using Pod name
+kubectl delete pod nginx-pod
+
+Important practical observation: A standalone Pod is not automatically recreated after deletion because no controller is managing it.
+
+
+#Create a ReplicaSet using rs.yml
+vi rs.yml
+
+apiVersion: apps/v1
+kind: ReplicaSet
+
+metadata:
+  name: nginx-rs
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      containers:
+        - name: nginx-container
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+
+#Remember: selector.matchLabels must match template.metadata.labels.
+
+#Apply and verify
+
+kubectl apply -f rs.yml
+kubectl get replicaset
+kubectl get pods
+
+#Expected: Three Pods should be created.
+
+#Test self-healing
+
+kubectl get pods
+kubectl delete pod <one-pod-name>
+kubectl get pods
+
+What happens?
+
+The ReplicaSet detects that only two Pods are running, while the desired count is three. It creates a replacement Pod.
+kubectl get pods
+
+#Test changing the image
+Change the image in rs.yml:
+
+Then run:
+kubectl apply -f rs.yml
+
+Important: A ReplicaSet does not provide a rolling-update strategy.
+Updating its Pod template does not automatically replace all existing Pods with the new version. This is one reason Deployments are preferred.
+
+#Delete the ReplicaSet:
+kubectl delete -f rs.yml
+
+10. Create a Deployment using deployment.yml
+vi deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-deployment
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      containers:
+        - name: nginx-container
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+
+Instead of creating a ReplicaSet directly, you create a Deployment. The Deployment creates and manages the ReplicaSet, which creates and maintains the Pods.
+
+#Apply and verify
+
+kubectl apply -f deployment.yml
+kubectl get deployments
+kubectl get replicaset
+kubectl get pods
+
+#Update the image
+kubectl set image deployment/nginx-deployment \
+nginx-container=nginx:1.26
+
+#Check rollout:
+kubectl rollout status deployment/nginx-deployment
+
+#Check history:
+kubectl rollout history deployment/nginx-deployment
+
+#Rollback:
+kubectl rollout undo deployment/nginx-deployment
+
+11. Pod Pending status – Why?
+
+If your cluster has insufficient capacity, Kubernetes may not find worker nodes with enough available resources to schedule all 30 Pods.
+
+#How to troubleshoot
+kubectl get pods
+kubectl describe pod <pod-name>
+kubectl get nodes
+kubectl describe node <node-name>
+kubectl get events --sort-by=.metadata.creationTimestamp
+
+Focus on the Events section of kubectl describe pod.
+
+For example:
+Warning  FailedScheduling
+0/2 nodes are available:
+Insufficient cpu
+
+This tells you why the Pod is Pending.
+
+autoscaler is pending
+
