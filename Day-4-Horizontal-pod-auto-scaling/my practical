@@ -1,0 +1,12 @@
+Phase 1: Install Argo CD in EKS
+1. Connect to your EC2 instance.
+2. Check EKS cluster connection.
+3. Create the argocd namespace.
+4. Install Argo CD using official installation manifests.
+5. Verify Argo CD Pods.
+6. Change argocd-server Service type to LoadBalancer.
+7. Get the LoadBalancer DNS address.
+8. Open the Argo CD URL in your browser using HTTPS.
+9. Get the initial admin password.
+10. Login to the Argo CD UI.
+11. Change the initial admin password.
