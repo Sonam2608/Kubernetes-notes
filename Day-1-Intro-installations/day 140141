@@ -51,9 +51,148 @@ eksctl create cluster \
   --region us-east-1 \
   --name test
 
-  #Check the connection:
-
   kubectl get nodes
 
   #For additional information about nodes:
   kubectl get nodes -o wide
+
+  #Create a Deployment
+Create a file:
+
+vi deployment.yml
+
+Add:
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: myapp
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: myapp
+
+  template:
+    metadata:
+      labels:
+        app: myapp
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+#YAML	Meaning
+replicas: - 2	Create two Pods
+matchLabels - 	Deployment identifies its Pods
+labels	- Labels attached to each Pod
+containerPort: 80	- Application container port
+requests	- Resources requested for scheduling
+limits	- Maximum configured resource usage
+memory : one pod usable memomry limit 
+
+kubectl apply -f deployment.yml
+
+kubectl get deployment
+kubectl get pods -o wide
+
+#: Create NodePort Service
+vi svc.yml
+add :
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: myapp-service
+
+spec:
+  type: NodePort
+
+  selector:
+    app: myapp
+
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+      protocol: TCP
+
+apply :
+kubectl apply -f svc.yml
+kubectl get svc
+
+###observe 3 ports##
+port	Meaning
+30080 :	NodePort
+80    :	Service port
+80     :	targetPort / application port
+Notice that port and targetPort are not necessarily the same. They happen to be 80 in this example.
+
+###: Check endpoints
+kubectl get endpoints
+kubectl get endpoints myapp-service
+kubectl get endpointslices
+
+Important clarification about your notes: Four matching ready Pods generally produce four backend endpoint addresses, not four separate Services. 
+One Service can route to many Pods.
+
+Access your application
+
+kubectl get nodes -o wide
+
+then open : http://NODE-IP:30080 ###########final result 
+
+chcek if we change slector and apply expected result is enpoint none Because no ready Pod has the label app=backend.
+
+How to create LoadBalancer Service?
+
+chnage 
+spec:
+  type: LoadBalancer
+apply
+kubectl apply -f svc.yml
+kubectl get svc
+
+
+NAMESPACE####################
+Create namespaces:
+kubectl create namespace dev
+kubectl create namespace testing
+kubectl create namespace prod
+
+Check:
+kubectl get namespaces
+
+Deploy your application in dev:
+kubectl apply -f deployment.yml -n dev
+kubectl apply -f svc.yml -n dev
+
+Check:
+kubectl get pods -n dev
+kubectl get svc -n dev
+
+Check all namespaces:
+kubectl get pods -A
+kubectl get svc -A
+
+Set default namespace:
+kubectl config set-context --current --namespace=dev
+
+Now normal kubectl get pods commands will use dev unless you specify another namespace.
+Remember: Services in different namespaces can have the same name.
+
+#######HPA#########
+test node autoscaler HAP, Load balancer service, 
