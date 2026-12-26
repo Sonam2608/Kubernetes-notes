@@ -1,0 +1,59 @@
+Crete EC2 instance
+crete iam role and attch 
+
+
+3. Install kubectl
+kubectl is the command-line tool used to communicate with the Kubernetes API server.
+# Download the latest stable kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+
+# Make it executable
+chmod +x ./kubectl
+
+# Move it into the system path
+sudo mv ./kubectl /usr/local/bin/kubectl
+
+# Verify installation
+kubectl version --client
+
+
+
+4. Install eksctl
+eksctl is a command-line tool for creating and managing Amazon EKS clusters.
+
+# Download and extract eksctl
+curl --silent --location \
+"https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" \
+| tar xz -C /tmp
+
+# Move executable
+sudo mv /tmp/eksctl /usr/local/bin
+
+# Verify
+eksctl version
+
+
+Difference:
+- kubectl → Manages Kubernetes resources such as Pods and Deployments.
+- eksctl → Creates and manages EKS clusters and node groups.
+
+5. Create an EKS cluster
+
+eksctl create cluster \
+  --name test \
+  --region us-east-1 \
+  --node-type t3.medium \
+  --nodes 2
+
+  Connect kubectl to EKS
+
+  aws eks update-kubeconfig \
+  --region us-east-1 \
+  --name test
+
+  #Check the connection:
+
+  kubectl get nodes
+
+  #For additional information about nodes:
+  kubectl get nodes -o wide
