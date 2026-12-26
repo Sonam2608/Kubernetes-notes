@@ -196,3 +196,87 @@ Remember: Services in different namespaces can have the same name.
 
 #######HPA#########
 test node autoscaler HAP, Load balancer service, 
+
+EKS Node Autoscaling:
+1. Create EC2 instance (Amazon Linux 2023).
+2. Attach IAM role to EC2 with required AWS permissions.
+3. Connect to EC2 using SSH or EC2 Instance Connect.
+4. Update EC2 packages.
+5. Install AWS CLI.
+6. Install kubectl.
+7. Install eksctl.
+8. Verify AWS CLI, kubectl and eksctl installations.
+9. Configure AWS region and credentials.
+10. Create EKS cluster using eksctl.
+11. Configure kubectl to connect to EKS cluster.
+12. Verify EKS cluster connection.
+13. Check worker nodes.
+14. Check node group.
+15. Configure node group minimum and maximum capacity.
+16. Find the Auto Scaling Group (ASG).
+17. Add Cluster Autoscaler discovery tags to ASG.
+18. Create IAM policy file (iam-policy.json).
+19. Create IAM policy in AWS.
+20. Enable OIDC provider for EKS.
+21. Create IAM service account using IRSA.
+22. Check Kubernetes version.
+23. Create Cluster Autoscaler deployment YAML.
+24. Deploy Cluster Autoscaler.
+25. Verify Cluster Autoscaler Pod.
+26. Check Cluster Autoscaler logs.
+27. Create test application.
+28. Increase application replicas to generate Pending Pods.
+29. Monitor Pending Pods.
+30. Monitor worker node scaling.
+31. Verify Auto Scaling Group capacity in AWS.
+32. Delete test application.
+33. Monitor node scale-down.
+
+EKS Pod Autoscaling (HPA)
+1. Create EC2 instance (Amazon Linux 2023).
+2. Attach IAM role to EC2 with required AWS permissions.
+3. Connect to EC2 using SSH or EC2 Instance Connect.
+4. Update EC2 packages.
+5. Install AWS CLI.
+6. Install kubectl.
+7. Install eksctl.
+8. Verify AWS CLI, kubectl and eksctl installations.
+9. Configure AWS region and credentials.
+10. Create EKS cluster using eksctl.
+11. Configure kubectl to connect to EKS cluster.
+12. Verify EKS cluster connection.
+13. Check worker nodes.
+14. Check node group.
+15. Install Metrics Server in EKS.
+16. Verify Metrics Server.
+17. Check node CPU and memory metrics.
+18. Create application Deployment YAML.
+19. Configure container CPU and memory requests and limits.
+20. Deploy application.
+21. Verify application Pods.
+22. Create Kubernetes Service.
+23. Verify Service and endpoints.
+24. Create HPA using kubectl autoscale or HPA YAML.
+25. Configure minimum and maximum Pod replicas.
+26. Configure target CPU utilization (50%).
+27. Verify HPA configuration.
+28. Generate application traffic using a load-generator Pod.
+29. Monitor CPU utilization.
+30. Monitor HPA replica changes.
+31. Monitor Pod scaling.
+32. Stop load generation.
+33. Verify automatic Pod scale-down.
+34. Delete load-generator Pod.
+35. Delete HPA, Service and Deployment after testing.
+
+
+
+test deplyoment :Develop Flask application	Correct
+2	Create Dockerfile	Correct
+3	Build and test Docker image	Correct
+4	Create ECR repository	Correct
+5	Authenticate Docker with ECR	Correct
+6	Push image to ECR	Correct
+7	Deploy on EKS using Deployment YAML	Correct
+8	Expose using Kubernetes Service
+
